@@ -18,7 +18,7 @@ input,select,textarea,button{border-radius:12px}
 #msg{position:sticky;bottom:8px;background:var(--card);border:2px solid var(--t);border-radius:12px;padding:10px;text-align:center}#msg:empty{display:none}
 [hidden]{display:none!important}#formview button.go{font-size:1.2rem}</style></head><body><main><h1>وصفات بيوتنا</h1><p>اكتبي ما تعرفينه فقط، ولا شيء إجباري.</p><button type="button" id="back" hidden></button>
 <section id="pick" hidden><h2>اختاري مطبخك</h2><div id="links"></div></section>
-<section id="menu" hidden><h2 id="mtitle"></h2><p>هل الأكلة من مطبخنا؟ اضغطي «نعم» أو «لا». ولكتابة وصفتها اضغطي «اكتبي طريقتها».</p><button type="button" id="other" class="go">أكلتي غير موجودة، سأكتبها</button><div id="list"></div><button type="button" id="ticks">أرسلي اختياراتي «نعم ولا»</button>
+<section id="menu" hidden><h2 id="mtitle"></h2><p>هل الأكلة من مطبخنا؟ اضغطي «نعم» أو «لا». ولكتابة وصفتها اضغطي «اكتبي طريقتها».</p><label for="me">اسمك، إن أحببتِ</label><input id="me" placeholder="مثلاً: أم أحمد"><button type="button" id="other" class="go">أكلتي غير موجودة، سأكتبها</button><div id="list"></div><button type="button" id="ticks">أرسلي اختياراتي «نعم ولا»</button>
 <label for="find">ابحثي عن أكلة</label><input id="find"><div id="dishes"></div></section>
 <section id="formview" hidden><div id="f">
 <label for="who">اسمك كما تحبين أن يُذكر</label><input id="who" placeholder="مثلاً: أم أحمد">
@@ -48,6 +48,9 @@ const code=new URLSearchParams(location.search).get("m"),MINE=Object.hasOwn(DATA
 try{votes=JSON.parse(localStorage.getItem(K+"_votes"))||{}}catch(x){}
 try{voter=localStorage.getItem(K+"_voter")||""}catch(x){}
 if(!voter){voter=Math.random().toString(36).slice(2,10);try{localStorage.setItem(K+"_voter",voter)}catch(x){}}
+try{$("me").value=localStorage.getItem(K+"_who")||""}catch(x){}
+function setMe(v){$("me").value=v;$("who").value=v;try{localStorage.setItem(K+"_who",v)}catch(x){}}
+$("me").addEventListener("input",()=>setMe($("me").value));$("who").addEventListener("input",()=>setMe($("who").value));
 C.forEach(c=>$("cuisine").add(new Option(c)));
 function load(){try{mem=JSON.parse(localStorage.getItem(K))||[]}catch(e){}}
 function store(){try{localStorage.setItem(K,JSON.stringify(mem));return true}catch(e){return false}}
@@ -59,7 +62,7 @@ const u=mk("select","unit","الوحدة");UNITS.forEach(v=>u.add(new Option(v||
 mk("input","note","النوع أو الوصف، مثلاً: مفروم ناعم","wide").value=x.note||x.amount||"";$("ings").append(d)}
 function step(t=""){const d=document.createElement("div");d.className="step";const n=document.createElement("b"),a=document.createElement("textarea");n.textContent=$("stepbox").children.length+1;a.rows=2;a.value=t;a.setAttribute("aria-label","الخطوة "+n.textContent);d.append(n,a);$("stepbox").append(d)}
 function setSteps(t){$("stepbox").textContent="";(t||"").split("\n").filter(Boolean).forEach(x=>step(x));step()}
-function clear(){F.forEach(i=>$(i).value=i==="who"?$("who").value:"");$("cuisine").value=MINE?MINE[1]:C[0];dishId="";$("consent").checked=false;$("hide").checked=false;$("ings").textContent="";ing();ing();ing();setSteps("");editing=null}
+function clear(){F.forEach(i=>$(i).value=i==="who"?$("me").value:"");$("cuisine").value=MINE?MINE[1]:C[0];dishId="";$("consent").checked=false;$("hide").checked=false;$("ings").textContent="";ing();ing();ing();setSteps("");editing=null}
 function draw(){$("list").textContent="";mem.forEach(r=>{const b=document.createElement("button");b.type="button";b.textContent="عدّلي: "+(r.dish||"أكلة دون اسم");b.onclick=()=>{F.forEach(i=>$(i).value=r[i]||"");$("consent").checked=r.consent;$("hide").checked=!!r.hide;dishId=r.dish_id||"";$("ings").textContent="";r.ingredients.forEach(ing);ing();setSteps(r.steps);editing=r.id;openForm()};$("list").append(b)})}
 $("more").onclick=()=>ing();$("morestep").onclick=()=>step();
 function hasBody(r){return !!(r.steps||r.ingredients.length||r.secret||r.done||r.time||r.serves||r.origin||r.cup||(r.dish&&!r.dish_id))}
@@ -76,11 +79,11 @@ $("other").onclick=()=>{if(filled(read()))saveCurrent();clear();openForm()};
 $("save").onclick=()=>{if(!saveCurrent()){$("msg").textContent="اكتبي المكونات أو الطريقة أولاً.";return}toList();$("msg").textContent="حُفظت. تجدينها في القائمة."};
 $("ticks").onclick=()=>$("send").onclick();
 $("send").onclick=async()=>{if(filled(read()))saveCurrent();
-const who=$("who").value.trim(),belongs=Object.values(votes).map(v=>({...v,who,voter}));
+const who=$("me").value.trim(),belongs=Object.values(votes).map(v=>({...v,who,voter}));
 if(!mem.length&&!belongs.length){$("msg").textContent="احفظي وصفة أو حددي أكلة واحدة على الأقل ثم أرسلي.";return}
 const payload={format:"home-recipes-1",recipes:mem,belongs};
 if(ENDPOINT){$("send").disabled=true;$("msg").textContent="جارٍ الإرسال…";
-try{const res=await fetch(ENDPOINT,{method:"POST",body:JSON.stringify(payload)});const a=await res.json();if(!a.ok||(belongs.length&&!(a.v>=2)))throw 0;toList();$("msg").textContent="وصلت. شكراً!";return}
+try{const res=await fetch(ENDPOINT,{method:"POST",body:JSON.stringify(payload)});const a=await res.json();if(!a.ok||(belongs.length&&!(a.v>=2)))throw 0;toList();const no=mem.filter(r=>!r.consent).map(r=>r.dish||"أكلة دون اسم");$("msg").textContent="وصلت. شكراً!"+(no.length?" لم تحددي الموافقة على النشر في: "+no.join("، ")+". إن كنتِ موافقة فاضغطي «عدّلي» وحدديها ثم أرسلي.":"");return}
 catch(x){$("msg").textContent="لم يتأكد الإرسال. وصفاتك محفوظة، جربي مرة أخرى."}finally{$("send").disabled=false}
 if(!confirm("هل تريدين إرسالها كملف بدلاً من ذلك؟"))return}
 const name="recipes_"+new Date().toISOString().slice(0,10)+".json",text=JSON.stringify(payload,null,1);
@@ -112,5 +115,5 @@ const local=code==="R01"?[]:all.filter(x=>x[3].includes(code));group("أكلات
 DATA.cats.forEach(([c,n])=>group((code==="R01"?"":"من السوري العام: ")+n,all.filter(x=>x[2]===c&&!local.includes(x)),!!q));
 if(!all.length)$("dishes").append(el("p","لا توجد أكلة بهذا الاسم. اكتبيها في الأسفل."))}
 history.replaceState(null,"");load();clear();draw();menu();
-try{const d=JSON.parse(localStorage.getItem(K+"_draft"));if(d){fill(d.r);editing=d.editing;if(filled(read()))openForm()}}catch(x){}
+try{const d=JSON.parse(localStorage.getItem(K+"_draft"));if(d){fill(d.r);if(!$("who").value)$("who").value=$("me").value;else if(!$("me").value&&!d.editing)setMe($("who").value);editing=d.editing;if(filled(read()))openForm()}}catch(x){}
 </script></body></html>
