@@ -13,27 +13,30 @@ body{font-family:'Readex Pro',"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.8
 h1,h2,summary,button.go{font-family:Cairo,"Segoe UI",Tahoma,sans-serif;font-weight:700}
 h1{font-size:2rem;text-align:center;border-bottom:3px solid var(--t);padding-bottom:10px}
 h2{font-size:1.4rem;color:var(--t)}label{font-weight:500}
-input,select,textarea,button{border-radius:12px}</style></head><body><main><h1>وصفات بيوتنا</h1><p>اكتبي ما تعرفينه فقط. لا يوجد شيء إجباري، وما تكتبينه يُحفظ وحده.</p><p>إذا كانت الكتابة متعبة، اضغطي زر الميكروفون في لوحة المفاتيح واحكي.</p>
+input,select,textarea,button{border-radius:12px}
+#back{position:sticky;top:0;z-index:2;background:var(--card);font-weight:500;margin:0 0 8px}
+#msg{position:sticky;bottom:8px;background:var(--card);border:2px solid var(--t);border-radius:12px;padding:10px;text-align:center}#msg:empty{display:none}
+[hidden]{display:none!important}#formview button.go{font-size:1.2rem}</style></head><body><main><h1>وصفات بيوتنا</h1><p>اكتبي ما تعرفينه فقط، ولا شيء إجباري.</p><button type="button" id="back" hidden></button>
 <section id="pick" hidden><h2>اختاري مطبخك</h2><div id="links"></div></section>
-<section id="menu" hidden><h2 id="mtitle"></h2><p>لكل أكلة: هل هي من أكلات هذا المطبخ؟ اضغطي «نعم» أو «لا»، واتركيها إن لم تعرفي. واضغطي «اكتبي طريقتها» إن أحببتِ. وإن لم تجدي أكلتك فاكتبيها في الأسفل.</p>
-<label for="find">ابحثي عن أكلة</label><input id="find"><div id="dishes"></div><h2>اكتبي وصفة</h2></section>
-<div id="f">
+<section id="menu" hidden><h2 id="mtitle"></h2><p>هل الأكلة من مطبخنا؟ اضغطي «نعم» أو «لا». ولكتابة وصفتها اضغطي «اكتبي طريقتها».</p><button type="button" id="other" class="go">أكلتي غير موجودة، سأكتبها</button><div id="list"></div><button type="button" id="ticks">أرسلي اختياراتي «نعم ولا»</button>
+<label for="find">ابحثي عن أكلة</label><input id="find"><div id="dishes"></div></section>
+<section id="formview" hidden><div id="f">
 <label for="who">اسمك كما تحبين أن يُذكر</label><input id="who" placeholder="مثلاً: أم أحمد">
 <label for="dish">اسم الأكلة</label><input id="dish">
-<label for="cuisine">من أي مطبخ؟</label><select id="cuisine"></select>
-<label for="origin">من أي مدينة أو عائلة تعلمتِها؟</label><input id="origin">
 <label>المكونات: الاسم، ثم العدد، ثم بماذا تقيسين</label><div id="ings"></div><button type="button" id="more">أضيفي مكوناً</button>
 <label>كيف تطبخينها؟ كل خطوة وحدها</label><div id="stepbox"></div><button type="button" id="morestep">أضيفي خطوة</button>
+<details><summary>أسئلة إضافية، إن أحببتِ</summary><label for="cuisine">من أي مطبخ؟</label><select id="cuisine"></select>
+<label for="origin">من أي مدينة أو عائلة تعلمتِها؟</label><input id="origin">
 <label for="cup">ما هي الكاسة أو الملعقة التي تقيسين بها؟</label><input id="cup" placeholder="مثلاً: كاسة الشاي الصغيرة">
 <label for="time">كم تأخذ من الوقت تقريباً؟</label><input id="time" placeholder="مثلاً: ساعة على نار هادئة">
 <label for="serves">كم شخصاً تكفي؟</label><input id="serves">
 <label for="done">كيف تعرفين أنها استوت؟</label><input id="done">
 <label for="secret">سرّك فيها، أو ما الذي يفسدها</label><textarea id="secret" rows="3"></textarea>
-<label><input type="checkbox" id="hide"> لا تذكروا اسمي عند النشر</label>
+</details><label><input type="checkbox" id="hide"> لا تذكروا اسمي عند النشر</label>
 <label><input type="checkbox" id="consent"> أوافق على نشرها في تطبيق المطبخ السوري وترجمتها وترتيبها</label>
 </div>
-<button class="go" id="save">احفظي الوصفة</button><p id="msg" role="status"></p><div id="list"></div>
-<button id="send">أرسلي وصفاتي</button><button type="button" id="fresh">وصفة جديدة (تفريغ الحقول)</button>
+<button class="go" id="send">أرسلي الوصفة</button><button type="button" id="save">احفظيها وأرسليها لاحقاً</button></section>
+<p id="msg" role="status"></p>
 </main>
 <script>
 const ENDPOINT="https://script.google.com/macros/s/AKfycbwUsqtbH0VA7TFQ9tTLSDjfi1DvnBr7t_434LusDKSVfHdRj7Pp0-I67-hFcdkbeqJl/exec";
@@ -57,41 +60,50 @@ mk("input","note","النوع أو الوصف، مثلاً: مفروم ناعم"
 function step(t=""){const d=document.createElement("div");d.className="step";const n=document.createElement("b"),a=document.createElement("textarea");n.textContent=$("stepbox").children.length+1;a.rows=2;a.value=t;a.setAttribute("aria-label","الخطوة "+n.textContent);d.append(n,a);$("stepbox").append(d)}
 function setSteps(t){$("stepbox").textContent="";(t||"").split("\n").filter(Boolean).forEach(x=>step(x));step()}
 function clear(){F.forEach(i=>$(i).value=i==="who"?$("who").value:"");$("cuisine").value=MINE?MINE[1]:C[0];dishId="";$("consent").checked=false;$("hide").checked=false;$("ings").textContent="";ing();ing();ing();setSteps("");editing=null}
-function draw(){$("list").textContent="";mem.forEach(r=>{const b=document.createElement("button");b.textContent="تعديل: "+(r.dish||"أكلة دون اسم");b.onclick=()=>{F.forEach(i=>$(i).value=r[i]||"");$("consent").checked=r.consent;$("hide").checked=!!r.hide;dishId=r.dish_id||"";$("ings").textContent="";r.ingredients.forEach(ing);ing();setSteps(r.steps);editing=r.id;scrollTo(0,0)};$("list").append(b)})}
+function draw(){$("list").textContent="";mem.forEach(r=>{const b=document.createElement("button");b.type="button";b.textContent="عدّلي: "+(r.dish||"أكلة دون اسم");b.onclick=()=>{F.forEach(i=>$(i).value=r[i]||"");$("consent").checked=r.consent;$("hide").checked=!!r.hide;dishId=r.dish_id||"";$("ings").textContent="";r.ingredients.forEach(ing);ing();setSteps(r.steps);editing=r.id;openForm()};$("list").append(b)})}
 $("more").onclick=()=>ing();$("morestep").onclick=()=>step();
-$("save").onclick=()=>{const r=read();
-if(!r.dish&&!r.steps&&!r.ingredients.length){$("msg").textContent="اكتبي اسم الأكلة أو شيئاً منها أولاً.";return}
-mem=mem.filter(x=>x.id!==r.id).concat(r);const ok=store();clear();dropDraft();draw();$("msg").textContent=ok?"تم الحفظ.":"حُفظت مؤقتاً. أرسلي الملف قبل إغلاق الصفحة."};
-$("send").onclick=async()=>{if(filled(read())){$("msg").textContent="عندك وصفة مكتوبة لم تُحفظ. اضغطي «احفظي الوصفة» أولاً.";return}
+function hasBody(r){return !!(r.steps||r.ingredients.length||r.secret||r.done||r.time||r.serves||r.origin||r.cup||(r.dish&&!r.dish_id))}
+function saveCurrent(){const r=read();
+if(!hasBody(r))return false;
+mem=mem.filter(x=>x.id!==r.id).concat(r);store();clear();dropDraft();draw();return true}
+function view(form){$("formview").hidden=!form;$("menu").hidden=form||!MINE;$("pick").hidden=form||!!MINE;
+$("back").hidden=!form&&!MINE;$("back").textContent=form?"→ رجوع إلى القائمة":"→ تغيير المطبخ";scrollTo(0,0)}
+function toList(){view(false);if(history.state&&history.state.form)history.back()}
+function openForm(){$("msg").textContent="";history.pushState({form:1},"");view(true)}
+addEventListener("popstate",x=>view(!!(x.state&&x.state.form)));
+$("back").onclick=()=>{if($("formview").hidden){location.href=location.pathname;return}if(history.state&&history.state.form)history.back();else view(false)};
+$("other").onclick=()=>{if(filled(read()))saveCurrent();clear();openForm()};
+$("save").onclick=()=>{if(!saveCurrent()){$("msg").textContent="اكتبي المكونات أو الطريقة أولاً.";return}toList();$("msg").textContent="حُفظت. تجدينها في القائمة."};
+$("ticks").onclick=()=>$("send").onclick();
+$("send").onclick=async()=>{if(filled(read()))saveCurrent();
 const who=$("who").value.trim(),belongs=Object.values(votes).map(v=>({...v,who,voter}));
 if(!mem.length&&!belongs.length){$("msg").textContent="احفظي وصفة أو حددي أكلة واحدة على الأقل ثم أرسلي.";return}
 const payload={format:"home-recipes-1",recipes:mem,belongs};
 if(ENDPOINT){$("send").disabled=true;$("msg").textContent="جارٍ الإرسال…";
-try{const res=await fetch(ENDPOINT,{method:"POST",body:JSON.stringify(payload)});const a=await res.json();if(!a.ok||(belongs.length&&!(a.v>=2)))throw 0;$("msg").textContent="وصلت. شكراً!";return}
+try{const res=await fetch(ENDPOINT,{method:"POST",body:JSON.stringify(payload)});const a=await res.json();if(!a.ok||(belongs.length&&!(a.v>=2)))throw 0;toList();$("msg").textContent="وصلت. شكراً!";return}
 catch(x){$("msg").textContent="لم يتأكد الإرسال. وصفاتك محفوظة، جربي مرة أخرى."}finally{$("send").disabled=false}
 if(!confirm("هل تريدين إرسالها كملف بدلاً من ذلك؟"))return}
 const name="recipes_"+new Date().toISOString().slice(0,10)+".json",text=JSON.stringify(payload,null,1);
 try{const file=new File([text],name.replace(".json",".txt"),{type:"text/plain"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});$("msg").textContent="تأكدي أن الملف وصل.";return}}catch(x){if(x.name==="AbortError")return}
 const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.download=name;a.click();$("msg").textContent="نزل الملف في مجلد التنزيلات. أرسليه على واتساب."};
-$("fresh").onclick=()=>{if(filled(read())&&!confirm("سيُمسح ما لم تحفظيه. متابعة؟"))return;clear();dropDraft()};
 function read(){const r={id:editing||Date.now().toString(36)+Math.random().toString(36).slice(2,8),updated:new Date().toISOString(),consent:$("consent").checked,hide:$("hide").checked};F.forEach(i=>r[i]=$(i).value.trim());r.dish_id=dishId;
 r.steps=[...$("stepbox").querySelectorAll("textarea")].map(a=>a.value.replace(/\s*\n\s*/g," ").trim()).filter(Boolean).join("\n");
 r.ingredients=[...$("ings").children].map(d=>{const x={};d.querySelectorAll("[data-k]").forEach(i=>x[i.dataset.k]=i.value.trim());return x}).filter(x=>x.name||x.qty||x.unit||x.note);return r}
-function filled(r){const old=mem.find(x=>x.id===r.id);if(old)return [...F,"steps","consent","hide","ingredients"].some(k=>JSON.stringify(old[k]??"")!==JSON.stringify(r[k]??""));return !!(r.dish||r.steps||r.ingredients.length)}
+function filled(r){const old=mem.find(x=>x.id===r.id);if(old)return [...F,"steps","consent","hide","ingredients"].some(k=>JSON.stringify(old[k]??"")!==JSON.stringify(r[k]??""));return hasBody(r)}
 function keep(){try{localStorage.setItem(K+"_draft",JSON.stringify({editing,r:read()}))}catch(x){}}
 function dropDraft(){try{localStorage.removeItem(K+"_draft")}catch(x){}}
 function fill(r){F.forEach(i=>$(i).value=r[i]||"");if(!$("cuisine").value)$("cuisine").selectedIndex=0;$("consent").checked=!!r.consent;$("hide").checked=!!r.hide;dishId=r.dish_id||"";$("ings").textContent="";r.ingredients.forEach(ing);ing();setSteps(r.steps)}
 $("dish").addEventListener("input",()=>dishId="");
 $("f").addEventListener("input",keep);$("f").addEventListener("change",keep);
 function menu(){
-if(!MINE){$("pick").hidden=false;Object.entries(DATA.cuisines).forEach(([k,v])=>{const a=document.createElement("a");a.href="?m="+k;a.textContent="المطبخ: "+v[1];$("links").append(a)});return}
-$("menu").hidden=false;$("mtitle").textContent="المطبخ: "+MINE[1];drawDishes();$("find").oninput=drawDishes}
+view(false);if(!MINE){Object.entries(DATA.cuisines).forEach(([k,v])=>{const a=document.createElement("a");a.href="?m="+k;a.textContent="المطبخ: "+v[1];$("links").append(a)});return}
+$("mtitle").textContent="المطبخ: "+MINE[1];drawDishes();$("find").oninput=drawDishes}
 const norm=t=>t.replace(/[\u064B-\u065F\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي");
 function el(t,x){const d=document.createElement(t);if(x!==undefined)d.textContent=x;return d}
 function card([id,name,,,local]){const shown=local[MINE[0]]&&local[MINE[0]]!==name?local[MINE[0]]+" ("+name+")":name,d=el("div");d.className="dish";d.append(el("span",shown));const acts=el("div");acts.className="acts";const key=MINE[0]+"|"+id;
 const btns=[["yes","نعم"],["no","لا"]].map(([v,t])=>{const b=el("button",t);b.type="button";b.setAttribute("aria-pressed",votes[key]?.answer===v);b.setAttribute("aria-label",t+"، "+shown);
 b.onclick=()=>{const was=votes[key]?.answer===v;votes[key]={dish_id:id,dish:name,cuisine:MINE[1],answer:was?"":v};try{localStorage.setItem(K+"_votes",JSON.stringify(votes))}catch(x){}btns.forEach(([x,k])=>x.setAttribute("aria-pressed",votes[key].answer===k))};return [b,v]});
-const w=el("button","اكتبي طريقتها");w.type="button";w.onclick=()=>{if(filled(read())&&!confirm("عندك وصفة لم تُحفظ وستُمسح. متابعة؟"))return;clear();$("dish").value=shown;dishId=id;keep();$("dish").scrollIntoView()};
+const w=el("button","اكتبي طريقتها");w.type="button";w.onclick=()=>{if(filled(read()))saveCurrent();clear();$("dish").value=shown;dishId=id;keep();openForm()};
 acts.append(...btns.map(x=>x[0]),w);d.append(acts);return d}
 function group(title,list,open){if(!list.length)return;const d=el("details");d.open=open;d.append(el("summary",title+" ("+list.length+")"));let done=false;const fillIt=()=>{if(done||!d.open)return;done=true;list.forEach(x=>d.append(card(x)))};d.addEventListener("toggle",fillIt);fillIt();$("dishes").append(d)}
 function drawDishes(){$("dishes").textContent="";const q=norm($("find").value.trim()),code=MINE[0];
@@ -99,6 +111,6 @@ const all=DATA.dishes.filter(x=>(x[3].includes(code)||x[3].includes("R01"))&&(!q
 const local=code==="R01"?[]:all.filter(x=>x[3].includes(code));group("أكلات مسجلة لمطبخنا",local,true);
 DATA.cats.forEach(([c,n])=>group((code==="R01"?"":"من السوري العام: ")+n,all.filter(x=>x[2]===c&&!local.includes(x)),!!q));
 if(!all.length)$("dishes").append(el("p","لا توجد أكلة بهذا الاسم. اكتبيها في الأسفل."))}
-load();clear();draw();menu();
-try{const d=JSON.parse(localStorage.getItem(K+"_draft"));if(d){fill(d.r);editing=d.editing}}catch(x){}
+history.replaceState(null,"");load();clear();draw();menu();
+try{const d=JSON.parse(localStorage.getItem(K+"_draft"));if(d){fill(d.r);editing=d.editing;if(filled(read()))openForm()}}catch(x){}
 </script></body></html>
