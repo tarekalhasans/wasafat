@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>وصفات بيوتنا</title><style>*{box-sizing:border-box}:root{--bg:#f6f8f7;--card:#fff;--ink:#172224;--line:#c5d3d3;--t:#087682;color-scheme:light}
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>وصفات بيوتنا</title><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&family=Readex+Pro:wght@400;500&display=swap"><style>*{box-sizing:border-box}:root{--bg:#e9ece2;--card:#f4f5ee;--ink:#1f2a27;--line:#bcc6b8;--t:#087682;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#101718;--card:#192325;--ink:#eef5f4;--line:#3a4c4e;--t:#5cc4cf;color-scheme:dark}}
 body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.7 "Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif}
 main{max-width:640px;margin:auto;padding:16px}h1{color:var(--t);font-size:1.6rem;margin:8px 0}
@@ -8,7 +8,12 @@ input[type=checkbox]{width:24px;height:24px;vertical-align:middle}
 button{font:inherit;width:100%;padding:14px;margin:8px 0;border-radius:10px;border:2px solid var(--t);background:var(--card);color:var(--t)}
 button.go{background:var(--t);color:var(--bg);font-weight:700}
 .row{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}.row .wide{grid-column:1/-1}.step{display:flex;gap:8px;margin-bottom:8px}.step b{min-width:1.6em;padding-top:12px}
-summary{cursor:pointer;padding:10px 0;font-weight:700;color:var(--t)}.dish{border-bottom:1px solid var(--line);padding:8px 0}.dish span{display:block}.acts{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:6px}.acts button{margin:4px 0;padding:8px 4px;font-size:.85em}.acts button[aria-pressed=true]{background:var(--t);color:var(--bg);font-weight:700}#links a{display:block;padding:12px 0;color:var(--t)}article{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;white-space:pre-wrap}</style></head><body><main><h1>وصفات بيوتنا</h1><p>اكتبي ما تعرفينه فقط. لا يوجد شيء إجباري، وما تكتبينه يُحفظ وحده.</p><p>إذا كانت الكتابة متعبة، اضغطي زر الميكروفون في لوحة المفاتيح واحكي.</p>
+summary{cursor:pointer;padding:10px 0;font-weight:700;color:var(--t)}.dish{border-bottom:1px solid var(--line);padding:8px 0}.dish span{display:block}.acts{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:6px}.acts button{margin:4px 0;padding:8px 4px;font-size:.85em}.acts button[aria-pressed=true]{background:var(--t);color:var(--bg);font-weight:700}#links a{display:block;padding:12px 0;color:var(--t)}article{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;white-space:pre-wrap}
+body{font-family:'Readex Pro',"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.8}
+h1,h2,summary,button.go{font-family:Cairo,"Segoe UI",Tahoma,sans-serif;font-weight:700}
+h1{font-size:2rem;text-align:center;border-bottom:3px solid var(--t);padding-bottom:10px}
+h2{font-size:1.4rem;color:var(--t)}label{font-weight:500}
+input,select,textarea,button{border-radius:12px}</style></head><body><main><h1>وصفات بيوتنا</h1><p>اكتبي ما تعرفينه فقط. لا يوجد شيء إجباري، وما تكتبينه يُحفظ وحده.</p><p>إذا كانت الكتابة متعبة، اضغطي زر الميكروفون في لوحة المفاتيح واحكي.</p>
 <section id="pick" hidden><h2>اختاري مطبخك</h2><div id="links"></div></section>
 <section id="menu" hidden><h2 id="mtitle"></h2><p>لكل أكلة: هل هي من أكلات هذا المطبخ؟ اضغطي «نعم» أو «لا»، واتركيها إن لم تعرفي. واضغطي «اكتبي طريقتها» إن أحببتِ. وإن لم تجدي أكلتك فاكتبيها في الأسفل.</p>
 <label for="find">ابحثي عن أكلة</label><input id="find"><div id="dishes"></div><h2>اكتبي وصفة</h2></section>
